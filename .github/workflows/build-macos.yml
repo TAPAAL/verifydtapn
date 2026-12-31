@@ -37,9 +37,14 @@ jobs:
     
     - name: Install depends
       run: |
-        GCC_VERSION=$(sed -nE 's/^set\(DEFAULT_GCC_VERSION ([0-9]+)\)$/\1/p' CMakeLists.txt)
+        GCC_VERSION=${GCC_VERSION:-$(sed -nE 's/^set\(DEFAULT_GCC_VERSION ([0-9]+)\)$/\1/p' CMakeLists.txt)}
         [[ $GCC_VERSION =~ ^[0-9]+$ ]]
-        brew install cmake flex bison ninja "gcc@${GCC_VERSION}"
+        # Install only what the runner lacks: brew may have to compile a newer version from source on Intel.
+        packages=(flex bison)
+        command -v cmake >/dev/null || packages+=(cmake)
+        command -v ninja >/dev/null || packages+=(ninja)
+        command -v "g++-${GCC_VERSION}" >/dev/null || packages+=("gcc@${GCC_VERSION}")
+        brew install "${packages[@]}"
     
     - name: Build Release
       run: |
