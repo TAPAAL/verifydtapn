@@ -116,7 +116,7 @@ namespace VerifyTAPN::SMC {
                     date = std::geometric_distribution(parameters.geometric.p)(engine);
                     break;
                 case Triangular: {
-                        std::vector<double> points{parameters.triangular.a, parameters.triangular.c, parameters.triangular.c};
+                        std::vector<double> points{parameters.triangular.a, parameters.triangular.c, parameters.triangular.b};
                         std::vector<double> grad{0,1,0};
                         date = std::piecewise_linear_distribution(points.begin(), points.end(), grad.begin())(engine);
                     }
